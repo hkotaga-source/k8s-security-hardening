@@ -1,0 +1,20 @@
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: restrict-image-registries
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: validate-registries
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+      validate:
+        message: "Images must come from approved registries (ghcr.io, docker.io, or your private registry)."
+        pattern:
+          spec:
+            containers:
+              - image: "ghcr.io/* | docker.io/* | *.dkr.ecr.*.amazonaws.com/*"

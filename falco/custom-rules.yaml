@@ -1,0 +1,22 @@
+# Example custom Falco rules (place under /etc/falco/rules.d/ or ConfigMap)
+
+- rule: Unexpected outbound connection destination
+  desc: Detect outbound connections to unexpected destinations
+  condition: >
+    outbound and not (fd.sip in (trusted_ips))
+  output: >
+    Unexpected outbound connection (command=%proc.cmdline connection=%fd.name user=%user.name)
+  priority: WARNING
+  tags: [network, mitre_exfiltration]
+
+- rule: Write below binary dir
+  desc: Detect writes to binary directories
+  condition: >
+    bin_dir and evt.dir = < and evt.is_open_write
+  output: >
+    File below a binary directory opened for writing (user=%user.name command=%proc.cmdline file=%fd.name)
+  priority: ERROR
+  tags: [filesystem, mitre_persistence]
+
+- list: trusted_ips
+  items: ["10.0.0.0/8", "192.168.0.0/16", "172.16.0.0/12"]
